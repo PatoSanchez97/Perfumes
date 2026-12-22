@@ -207,3 +207,19 @@ pintarGeneros();
 pintarDolar();
 mostrar();
 if (location.hash) abrirFicha();
+
+// Cuenta una visita por navegador y por día; fuera del sitio publicado solo lee el total.
+{
+  const hoy = new Date().toLocaleDateString('sv');
+  let sumar = location.hostname === 'frasquito.pages.dev';
+  try { sumar &&= localStorage.getItem('visita') !== hoy; } catch { /* sin almacenamiento: cuenta cada carga */ }
+  fetch(`https://abacus.jasoncameron.dev/${sumar ? 'hit' : 'get'}/frasquito-pages-dev/visitas`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(({ value }) => {
+      if (!Number.isFinite(value)) return;
+      $('visitas').textContent = value === 1 ? '1 visita' : `${value.toLocaleString('es-AR')} visitas`;
+      $('visitas').hidden = false;
+      try { if (sumar) localStorage.setItem('visita', hoy); } catch { /* sin almacenamiento */ }
+    })
+    .catch(() => { /* si el contador no responde, no se muestra */ });
+}

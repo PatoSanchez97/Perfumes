@@ -92,6 +92,10 @@ dialog .tamanos li a { background: none; color: var(--verde); padding: 0; text-d
 .historial ol { list-style: none; padding: 0; margin: 6px 0 0; }
 dialog .historial li { display: flex; justify-content: space-between; padding: 6px 0; border: 0; }
 footer { color: var(--suave); font-size: 13px; padding: 28px 0; }
+#contacto { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; font-size: 15px; }
+#contacto h2 { margin: 0 0 4px; color: var(--tinta); }
+#contacto p { margin: 0; }
+#contacto a { color: var(--verde); font-weight: 600; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .barra { flex-wrap: wrap; gap: 10px; }
   #buscador { flex-basis: 100%; order: 3; }
