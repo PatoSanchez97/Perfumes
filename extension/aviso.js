@@ -13,9 +13,10 @@ const enlace = (texto, url, clase) => Object.assign(crear('a', clase, texto), { 
 
 function mostrar({ fecha, productos }, clave) {
   caja = crear('div');
+  // Con !important porque los estilos de la tienda le ganan a :host; algunas ocultan los div vacíos.
+  caja.style.cssText = 'all: initial; display: block; position: fixed; left: 16px; bottom: 16px; z-index: 2147483647'.replace(/;|$/g, ' !important;');
   const raiz = caja.attachShadow({ mode: 'closed' });
   raiz.append(Object.assign(crear('style'), { textContent: `
-    :host { all: initial; position: fixed; left: 16px; bottom: 16px; z-index: 2147483647; }
     section { width: 300px; max-width: calc(100vw - 32px); max-height: 60vh; overflow: auto; box-sizing: border-box; background: #fff; color: #14201f; border-radius: 12px; box-shadow: 0 6px 28px #0005; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
     header { display: flex; justify-content: space-between; align-items: center; background: #0e4a45; color: #fff; font-weight: 700; padding: 6px 6px 6px 14px; }
     button { all: unset; cursor: pointer; padding: 2px 9px; font-size: 20px; line-height: 1.2; border-radius: 6px; }
@@ -39,7 +40,7 @@ function mostrar({ fecha, productos }, clave) {
     a.append(enlace(`Ver las ${p.tiendas} tiendas`, `${SITIO}#p=${encodeURIComponent(p.id)}`));
     seccion.append(a);
   }
-  seccion.append(crear('small', '', `Precios del ${new Date(fecha).toLocaleDateString('es-AR')}, sin envío ni promociones bancarias. Pueden haber cambiado.`));
+  seccion.append(crear('small', '', `Precios del ${new Date(fecha).toLocaleDateString('es-AR')}, sin envío ni descuentos por banco o transferencia. Pueden haber cambiado.`));
   raiz.append(seccion);
   document.documentElement.append(caja);
 }
@@ -50,10 +51,13 @@ async function revisar() {
   if (url === anterior) return;
   anterior = url;
   caja?.remove();
-  try {
-    const r = await chrome.runtime.sendMessage(url);
-    if (url === anterior && r?.productos.length && !cerrados.has(location.pathname)) { caja?.remove(); mostrar(r, location.pathname); }
-  } catch { clearInterval(reloj); } // La extensión se actualizó o se quitó.
+  let r;
+  try { r = await chrome.runtime.sendMessage(url); } catch {
+    if (chrome.runtime?.id) anterior = null; // Todavía estaba arrancando: se reintenta.
+    else clearInterval(reloj); // La extensión se actualizó o se quitó.
+    return;
+  }
+  if (url === anterior && r?.productos.length && !cerrados.has(location.pathname)) mostrar(r, location.pathname);
 }
 const reloj = setInterval(revisar, 1000);
 revisar();

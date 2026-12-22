@@ -5,3 +5,5 @@ web/datos.js
 web/marca/
 web/sitemap.xml
 web/extension.json
+# Para pasarles a los que la prueban.
+frasquito-extension.zip
