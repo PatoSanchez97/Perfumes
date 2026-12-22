@@ -124,7 +124,14 @@ test('extensión: reconoce la página y el tamaño, y calla si no hay con qué c
   assert.deepEqual(ids('https://tienda.com.ar/Good-Girl/p/?utm=a'), ['30', '80']);
   assert.deepEqual(ids(url + '3'), []);
   assert.deepEqual(ids('https://www.tienda.com.ar/'), []);
-  assert.equal(extension.comparar(datos, url + '1')[0].mejor.precio, 80);
+  assert.equal(extension.comparar(datos, url + '1')[0].ofertas[0].precio, 80);
+});
+
+test('extensión: vale el precio que muestra la tienda, salvo que sea otro monto', () => {
+  const p = { id: 'x', tienda: 'A', precio: 100, ofertas: [{ tienda: 'B', precio: 90 }, { tienda: 'A', precio: 100 }] };
+  const nuevo = extension.conPrecio(p, 80);
+  assert.deepEqual([nuevo.precio, nuevo.ofertas[0].tienda, nuevo.ofertas[0].precio], [80, 'A', 80]);
+  assert.equal(extension.conPrecio(p, 9), p);
 });
 
 test('extensión: usa el mismo buscador que la página', () => {

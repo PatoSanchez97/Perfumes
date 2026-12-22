@@ -23,12 +23,19 @@ const pagina = url => {
 
 // Productos de la página abierta que se pueden comparar. Si la dirección no dice el tamaño elegido, devuelve todos.
 function comparar(datos, url) {
-  const aca = pagina(url), todos = [];
+  const aca = pagina(url), ruta = aca.clave.slice(aca.clave.indexOf('/') + 1), todos = [];
+  if (!aca.clave.includes('/') || !ruta) return [];
   for (const [id, marca, nombre, ofertas] of datos.productos) for (const [tienda, precio, link] of ofertas) {
+    if (!link.toLowerCase().includes(ruta)) continue; // Leer cada dirección completa es lento.
     const p = pagina(link);
-    if (p.clave === aca.clave) todos.push({ id, nombre: nombre.toLowerCase().includes(marca.toLowerCase()) ? nombre : `${marca} ${nombre}`, tienda, precio, sku: p.sku, tiendas: ofertas.length, mejor: { tienda: ofertas[0][0], precio: ofertas[0][1], url: ofertas[0][2] } });
+    if (p.clave === aca.clave) todos.push({ id, nombre: nombre.toLowerCase().includes(marca.toLowerCase()) ? nombre : `${marca} ${nombre}`, tienda, precio, sku: p.sku, ofertas: ofertas.map(([tienda, precio, url]) => ({ tienda, precio, url })) });
   }
   const elegido = todos.filter(p => p.sku && p.sku === aca.sku);
-  return (elegido.length ? elegido : todos).filter(p => p.tiendas > 1);
+  return (elegido.length ? elegido : todos).filter(p => p.ofertas.length > 1);
 }
-if (typeof module !== 'undefined') module.exports = { comparar };
+// Si la tienda muestra otro precio que el de la mañana, vale el que está a la vista. Una diferencia enorme sería otro monto.
+function conPrecio(p, precio) {
+  if (precio < p.precio * .4 || precio > p.precio * 1.6) return p;
+  return { ...p, precio, ofertas: p.ofertas.map(o => o.tienda === p.tienda ? { ...o, precio } : o).sort((a, b) => a.precio - b.precio) };
+}
+if (typeof module !== 'undefined') module.exports = { comparar, conPrecio };

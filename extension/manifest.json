@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Frasquito: compará precios de perfumes",
   "short_name": "Frasquito",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Te avisa si el perfume que estás mirando está más barato en otra tienda de Argentina.",
   "icons": {
     "128": "icono.png"
@@ -34,6 +34,7 @@
         "https://*.simplicity.com.ar/*"
       ],
       "js": [
+        "comparar.js",
         "aviso.js"
       ]
     }

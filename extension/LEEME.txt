@@ -1,0 +1,35 @@
+﻿FRASQUITO: EXTENSIÓN PARA EL NAVEGADOR (versión de prueba)
+
+Te avisa si el perfume que estás mirando está más barato en otra tienda de Argentina.
+Funciona en la computadora, con Chrome, Brave o Edge. En el celular no.
+
+CÓMO INSTALARLA
+1. Descomprimí el archivo: clic derecho > "Extraer todo".
+   Guardá la carpeta en un lugar fijo, como Documentos. Si la borrás o la movés, deja de funcionar.
+2. Abrí el navegador y escribí en la barra de direcciones:
+      Chrome:  chrome://extensions
+      Brave:   brave://extensions
+      Edge:    edge://extensions
+3. Activá "Modo de desarrollador".
+4. Tocá "Cargar descomprimida" (o "Cargar extensión sin empaquetar").
+5. Elegí la carpeta "frasquito-extension", la que tiene adentro el archivo manifest.json.
+
+CÓMO PROBARLA
+- Entrá a un perfume en Juleriaque, Rouge, Farmacity, Pigmento, OnCity u otra de las 14 tiendas.
+  La comparación aparece debajo del precio. Si el perfume está en una sola tienda, no aparece.
+- Para buscar un perfume, tocá el ícono de Frasquito. Si no lo ves, está en el ícono de la pieza de rompecabezas.
+- Si ya tenías la tienda abierta, recargá la página.
+
+QUÉ TENER EN CUENTA
+- Los precios se actualizan una vez por día. Confirmá siempre el precio final en la tienda.
+- El navegador puede avisarte que usás extensiones en modo de desarrollador. Es normal, porque todavía no está en la tienda de Chrome.
+- La comparación se hace en tu computadora: no le mandamos a nadie qué perfumes mirás.
+
+CÓMO ACTUALIZARLA
+Cuando te pasen un archivo nuevo, reemplazá los archivos de la carpeta por los nuevos.
+Después, en la pantalla de extensiones, tocá la flecha circular de Frasquito y recargá las tiendas que tengas abiertas.
+
+CÓMO SACARLA
+En la misma pantalla de extensiones, tocá "Quitar".
+
+Página: https://frasquito.pages.dev

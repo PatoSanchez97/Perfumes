@@ -11,8 +11,11 @@ input { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 9px 12px;
 :focus-visible { outline: 3px solid #ffcf3f; }
 #estado { margin: 0; padding: 10px 12px; color: #586866; }
 #lista { max-height: 380px; overflow: auto; }
-#lista a { display: block; background: #fff; color: inherit; text-decoration: none; padding: 9px 12px; border-top: 1px solid #d3dcda; }
-#lista a:hover, #lista a:focus { background: #f4f8f7; }
+#lista details { background: #fff; border-top: 1px solid #d3dcda; }
+#lista summary { cursor: pointer; padding: 9px 12px; }
+#lista summary:hover, #lista a:hover { background: #f4f8f7; }
+#lista a { display: flex; justify-content: space-between; color: #0e4a45; padding: 6px 12px 6px 24px; }
+#lista summary:focus-visible, #lista a:focus-visible { outline: 3px solid #1d7fe0; outline-offset: -3px; }
 #lista strong { display: block; font-size: 16px; }
 #lista small { color: #586866; }
 </style>
