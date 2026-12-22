@@ -26,6 +26,13 @@ const ORDEN = {
   menor: (a, b) => a.min - b.min,
   mayor: (a, b) => b.min - a.min,
 };
+// Ofertas del día: el descuento más cuánto más barato está que en la tienda del medio, y si bajó hoy, también esa baja.
+// Pide 3 tiendas para que el descuento se pueda contrastar, y hasta 2 por marca para que haya variedad.
+const hoyAR = new Date(fecha).toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
+const puntaje = p => p.desc + 100 * brecha(p) + (p.baja?.dia === hoyAR ? p.baja.pct : 0);
+const usadas = {};
+const delDia = perfumes.filter(p => p.tipo === 'perfume' && p.desc && p.ofertas.length > 2).sort((a, b) => puntaje(b) - puntaje(a))
+  .filter(p => (usadas[p.marca] = (usadas[p.marca] ?? 0) + 1) <= 2).slice(0, 8);
 let genero = '', visibles = TANDA, vista = ''; // vista: '', 'favoritos' o 'bajas'
 
 let favoritos = new Set();
@@ -53,16 +60,19 @@ function mostrar() {
   const { correcciones, coincide } = buscar($('q').value);
   const conc = $('conc').value, arabes = $('arabes').checked, [desdeMl, hastaMl] = $('medida').value.split('-').map(Number);
   const marca = $('marca').value, tienda = $('tienda').value, tipo = $('tipo').value, max = +$('max').value || Infinity;
+  const inicio = !(vista || conc || hastaMl || arabes || $('q').value.trim() || genero || marca || tienda || tipo || max < Infinity || $('varias').checked);
+  // En el inicio, las del día ya están arriba: no se repiten en "Más ofertas".
+  const masOfertas = inicio && $('orden').value === 'desc';
   const r = perfumes.filter(p =>
-    coincide(p.i) && (!genero || p.genero === genero) && (!marca || p.marca === marca) &&
+    !(masOfertas && delDia.includes(p)) && coincide(p.i) && (!genero || p.genero === genero) && (!marca || p.marca === marca) &&
     (!tienda || p.ofertas.some(o => o.tienda === tienda)) && (!tipo || p.tipo === tipo) && p.min <= max &&
     (vista !== 'favoritos' || favoritos.has(p.id)) && (vista !== 'bajas' || p.baja) && (!conc || p.conc === conc) &&
     (!hastaMl || p.ml > desdeMl && p.ml <= hastaMl) && (!arabes || p.arabe) && (!$('varias').checked || p.ofertas.length > 1)).sort(ORDEN[$('orden').value]);
-  $('portada').hidden = !!(vista || conc || hastaMl || arabes || $('q').value.trim() || genero || marca || tienda || tipo || max < Infinity || $('varias').checked);
+  $('portada').hidden = !inicio;
   $('parecidos').textContent = correcciones.length ? 'Incluimos resultados parecidos: ' + correcciones.map(([w, c]) => `«${c}» por «${w}»`).join(', ') + '.' : '';
   const sinStock = vista === 'favoritos' ? [...favoritos].filter(id => !porId.has(id)).length : 0;
   $('sin-stock').textContent = sinStock ? `${sinStock} de tus favoritos no ${sinStock === 1 ? 'tiene' : 'tienen'} stock hoy.` : '';
-  $('cuenta').textContent = vista === 'favoritos' && !favoritos.size ? 'Todavía no guardaste favoritos. Tocá el corazón de un perfume para guardarlo acá.'
+  $('cuenta').textContent = masOfertas ? 'Más ofertas' : vista === 'favoritos' && !favoritos.size ? 'Todavía no guardaste favoritos. Tocá el corazón de un perfume para guardarlo acá.'
     : vista === 'bajas' && !perfumes.some(p => p.baja) ? 'No hubo bajas en la última semana. Acá aparecen los perfumes cuyo mejor precio bajó respecto de un día anterior.' : r.length ? `${r.length.toLocaleString('es-AR')} productos` : 'No encontramos nada con esos filtros. Probá con menos palabras o limpiá los filtros.';
   $('lista').innerHTML = r.slice(0, visibles).map(tarjeta).join('');
   $('mas').hidden = r.length <= visibles;
@@ -135,15 +145,14 @@ const opciones = (todas, n) => `<option value="">${todas}</option>` + Object.key
 const tiendas = cuantas(p => p.ofertas.map(o => o.tienda));
 $('marca').innerHTML = opciones('Todas', cuantas(p => [p.marca]));
 $('tienda').innerHTML = opciones('Todas', tiendas);
-$('resumen').textContent = `Comparamos ${perfumes.length.toLocaleString('es-AR')} productos de ${Object.keys(tiendas).length} tiendas argentinas. Precios del ${new Date(fecha).toLocaleString('es-AR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })}.`;
+$('resumen').textContent = `Con gran descuento y también más baratos que en otras tiendas. Comparamos ${perfumes.length.toLocaleString('es-AR')} productos de ${Object.keys(tiendas).length} tiendas argentinas. Precios del ${new Date(fecha).toLocaleString('es-AR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })}.`;
 $('aviso').textContent = fallas.length ? `En la última actualización no pudimos leer: ${fallas.join(', ')}.` : '';
-const destacados = perfumes.filter(p => p.tipo === 'perfume' && p.ofertas.length > 2).sort(ORDEN.brecha).slice(0, 5);
 const porMarca = cuantas(p => [p.marca]);
 $('marcas').innerHTML = Object.entries(porMarca).sort((a, b) => b[1] - a[1]).slice(0, 14)
   .map(([m, n]) => `<button type="button" data-marca="${esc(m)}">${esc(m)} <small>${n}</small></button>`).join('');
 
 function pintarDolar() {
-  $('brechas').innerHTML = destacados.map(tarjeta).join('');
+  $('ofertas').innerHTML = delDia.map(tarjeta).join('');
   $('dolar').innerHTML = dolar ? `Dólar blue <strong>${pesos(dolar.venta)}</strong> venta, ${pesos(dolar.compra)} compra
     <small>${new Date(dolar.fechaActualizacion).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}</small>` : '';
 }
