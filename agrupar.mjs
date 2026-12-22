@@ -75,7 +75,7 @@ function parecidas(a, b) {
 }
 
 const claveFamilia = o => [...palabras(o.marca + ' ' + o.nombre)].sort().join(' ') + '|' + concentracion(o.nombre) + '|' + o.tipo;
-const claveNombre = o => claveFamilia(o) + '|' + o.ml;
+export const claveNombre = o => claveFamilia(o) + '|' + o.ml;
 const mediana = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const masVotado = v => { const n = {}; for (const x of v) if (x) n[x] = (n[x] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null; };
 
@@ -113,7 +113,7 @@ export function agrupar(entrada) {
   return perfumes;
 }
 
-const distintoSexo = (p, q) => [p.genero, q.genero].sort().join() === 'hombre,mujer';
+export const distintoSexo = (p, q) => [p.genero, q.genero].sort().join() === 'hombre,mujer';
 
 // El mismo perfume en otros tamaños: alguna tienda los nombra igual salvo por los ml. De cada tamaño queda el más barato.
 function vincularTamanos(grupos, perfumes) {

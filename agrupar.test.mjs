@@ -5,6 +5,7 @@ import buscador from './web/buscar.js';
 import { ofertasDelDia } from './web/ofertas.js';
 import extension from './extension/comparar.js';
 import { readFileSync } from 'node:fs';
+import { paraExtension } from './extension.mjs';
 import { anotar, bajaReciente } from './historial.mjs';
 
 let n = 0;
@@ -112,17 +113,17 @@ test('ofertas del día: exige 3 tiendas, limita a 2 por marca y premia lo que ba
   assert.deepEqual(r.map(x => x.id), ['bajo', 'b1', 'b2', 'igual']);
 });
 
-test('extensión: reconoce la página y el tamaño, y calla si no hay con qué comparar', () => {
+test('extensión: reconoce la página y el tamaño, y avisa si no hay con qué comparar', () => {
   const url = 'https://www.tienda.com.ar/good-girl/p?skuId=';
   const datos = { productos: [
-    ['30', 'CH', 'Good Girl 30 ml', [['Otra', 80, 'https://otra.com/x'], ['Tienda', 100, url + '1']]],
-    ['80', 'CH', 'Good Girl 80 ml', [['Tienda', 200, url + '2'], ['Otra', 250, 'https://otra.com/y']]],
-    ['solo', 'CH', 'Good Girl 150 ml', [['Tienda', 300, url + '3']]],
+    [['30'], 'CH', 'Good Girl 30 ml', [['Otra', 80, 'https://otra.com/x'], ['Tienda', 100, url + '1']]],
+    [['80'], 'CH', 'Good Girl 80 ml', [['Tienda', 200, url + '2'], ['Otra', 250, 'https://otra.com/y']]],
+    [['solo'], 'CH', 'Good Girl 150 ml', [['Tienda', 300, url + '3']]],
   ] };
   const ids = u => extension.comparar(datos, u).map(p => p.id);
   assert.deepEqual(ids(url + '1'), ['30']);
-  assert.deepEqual(ids('https://tienda.com.ar/Good-Girl/p/?utm=a'), ['30', '80']);
-  assert.deepEqual(ids(url + '3'), []);
+  assert.deepEqual(ids('https://tienda.com.ar/Good-Girl/p/?utm=a'), ['30', '80', 'solo']);
+  assert.deepEqual([ids(url + '3'), extension.comparar(datos, url + '3')[0].ofertas.length], [['solo'], 1]);
   assert.deepEqual(ids('https://www.tienda.com.ar/'), []);
   assert.equal(extension.comparar(datos, url + '1')[0].ofertas[0].precio, 80);
 });
@@ -136,4 +137,24 @@ test('extensión: vale el precio que muestra la tienda, salvo que sea otro monto
 
 test('extensión: usa el mismo buscador que la página', () => {
   assert.equal(readFileSync('extension/buscar.js', 'utf8'), readFileSync('web/buscar.js', 'utf8'));
+});
+
+test('extensión: une códigos distintos del mismo perfume y compara los combos con el perfume solo', () => {
+  const p = (id, nombre, tipo, tienda, precio, genero = 'hombre') => ({ id, marca: 'Rabanne', nombre, tipo, genero, ml: mililitros(nombre), ofertas: [{ tienda, precio, url: `https://${tienda}.com/${id}/p` }] });
+  const productos = paraExtension([
+    p('1', 'One Million EDT 100 ml', 'perfume', 'a', 100), p('2', 'ONE MILLION EDT 100 ML', 'perfume', 'b', 90), p('3', 'One Million EDT 100 ml', 'perfume', 'c', 95, 'mujer'),
+    p('4', 'ONE MILLION EDT 100 ML + BAG', 'set', 'j', 120), p('5', 'One Million EDT 100 ml + Invictus EDT 100 ml', 'set', 'j', 200),
+  ]);
+  assert.deepEqual(productos.map(f => [f[0].join(), f[5]]), [['1,2', undefined], ['3', undefined], ['4', 0], ['5', undefined]]);
+  const [combo] = extension.comparar({ productos }, 'https://j.com/4/p');
+  assert.deepEqual([combo.sinExtras, combo.ofertas.map(o => o.tienda)], [true, ['b', 'a', 'j']]);
+  assert.equal(extension.comparar({ productos }, 'https://j.com/5/p')[0].ofertas.length, 1);
+});
+
+test('extensión: en Parfumerie compara por código de barras y tamaño elegido', () => {
+  const productos = [[['841'], 'CH', 'Good Girl 80 ml', [['B', 80, 'https://b.com/x']], 80]];
+  const propias = [{ tienda: 'Parfumerie', nombre: 'GOOD GIRL EDP 80ML', ean: '0841', sku: 'RV1', precio: 100 }, { tienda: 'Parfumerie', nombre: 'GOOD GIRL EDP 30ML', ean: '999', sku: 'RV2', precio: 50 }, { tienda: 'Parfumerie', nombre: 'Labial', ean: '5', sku: 'RV3', precio: 9 }];
+  const ver = u => extension.comparar({ productos }, u, propias).map(p => p.sku + ':' + p.ofertas.map(o => o.tienda));
+  assert.deepEqual(ver('https://www.parfumerie.com.ar/good-girl-edp'), ['RV1:B,Parfumerie', 'RV2:Parfumerie']);
+  assert.deepEqual(ver('https://www.parfumerie.com.ar/good-girl-edp-rp9-rv1'), ['RV1:B,Parfumerie']);
 });

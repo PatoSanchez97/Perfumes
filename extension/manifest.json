@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Frasquito: compará precios de perfumes",
   "short_name": "Frasquito",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Te avisa si el perfume que estás mirando está más barato en otra tienda de Argentina.",
   "icons": {
     "128": "icono.png"
@@ -28,6 +28,7 @@
         "https://*.juleriaque.com.ar/*",
         "https://*.masonline.com.ar/*",
         "https://*.oncity.com/*",
+        "https://*.parfumerie.com.ar/*",
         "https://*.perfumeriaspigmento.com.ar/*",
         "https://*.perfumeriasrouge.com/*",
         "https://*.perfumescardales.com.ar/*",

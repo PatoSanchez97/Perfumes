@@ -2,6 +2,7 @@
 // Completa index.html, crea una página por marca y el sitemap. Uso: node seo.mjs [carpeta] (modifica la carpeta; por defecto web)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import ofertas from './web/ofertas.js';
+import { paraExtension } from './extension.mjs';
 
 const SITIO = 'https://frasquito.pages.dev/', MINIMO = 10, TOPE = 60;
 const carpeta = process.argv[2] ?? 'web';
@@ -79,5 +80,5 @@ ${paginas.map(u => `<url><loc>${u}</loc><lastmod>${fecha.slice(0, 10)}</lastmod>
 `);
 writeFileSync(`${carpeta}/index.html`, inicio);
 // Versión chica de los datos para la extensión.
-writeFileSync(`${carpeta}/extension.json`, JSON.stringify({ fecha, productos: perfumes.map(p => [p.id, p.marca, p.nombre, p.ofertas.map(o => [o.tienda, o.precio, o.url])]) }));
+writeFileSync(`${carpeta}/extension.json`, JSON.stringify({ fecha, productos: paraExtension(perfumes) }));
 console.log(`${marcas.length} páginas de marca y sitemap con ${paginas.length} direcciones`);

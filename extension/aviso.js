@@ -45,7 +45,11 @@ function dibujar(productos, flotante) {
   seccion.append(cabeza);
   for (const p of productos) {
     const a = crear('article'), ahorro = p.precio - p.ofertas[0].precio, filas = p.ofertas.map(o => fila(o, p));
-    a.append(crear('p', 'nombre', p.nombre), crear('p', 'mejor', ahorro > 0 ? `Ahorrás ${pesos(ahorro)} en ${p.ofertas[0].tienda}` : 'Este es el mejor precio que encontramos'));
+    a.append(crear('p', 'nombre', p.nombre));
+    seccion.append(a);
+    if (filas.length === 1) { a.append(crear('p', '', 'Por ahora no lo encontramos en otra tienda.')); continue; }
+    a.append(crear('p', 'mejor', ahorro > 0 ? `Ahorrás ${pesos(ahorro)} en ${p.ofertas[0].tienda}` : 'Este es el mejor precio que encontramos'));
+    if (p.sinExtras) a.append(crear('p', 'nombre', 'En las otras tiendas es el perfume solo, sin los extras de este combo.'));
     const visibles = productos.length > 1 ? 0 : filas.length === A_LA_VISTA + 1 ? filas.length : A_LA_VISTA;
     // La tienda abierta siempre queda a la vista, aunque no esté entre las más baratas.
     const aca = p.ofertas.findIndex(o => o.tienda === p.tienda);
@@ -56,10 +60,20 @@ function dibujar(productos, flotante) {
       d.append(crear('summary', '', visibles ? `Ver ${filas.length - visibles} tiendas más` : `Comparar las ${filas.length} tiendas`), ...filas.slice(visibles));
       a.append(d);
     }
-    seccion.append(a);
   }
   seccion.append(crear('small', '', `Precios del ${new Date(datos.fecha).toLocaleDateString('es-AR')}, sin envío ni descuentos por banco o transferencia. Pueden haber cambiado.`));
   caja.attachShadow({ mode: 'closed' }).append(crear('style', '', ESTILO), seccion);
+}
+
+// Parfumerie no está en nuestros datos, pero su página informa el código de barras y el precio de cada tamaño.
+function leerPagina() {
+  if (!location.hostname.endsWith('parfumerie.com.ar')) return undefined;
+  for (const s of document.querySelectorAll('script[type="application/ld+json"]')) try {
+    const d = JSON.parse(s.textContent);
+    if (d['@type'] !== 'Product') continue;
+    return (d.offers.offers ?? [d.offers]).map(o => ({ tienda: 'Parfumerie', nombre: o.name ?? d.name, ean: o.gtin13 ?? d.gtin13, sku: o.sku ?? d.sku, precio: Math.round(o.price) })).filter(o => o.precio > 0);
+  } catch {} // Otro bloque de datos mal escrito no impide leer el del producto.
+  return [];
 }
 
 // El precio principal: el que coincide con el que conocemos o, si cambió, el de letra más grande.
@@ -140,7 +154,7 @@ async function revisar() {
     seguro = false;
     mudanzas = 0;
     let r;
-    try { r = await chrome.runtime.sendMessage(url); } catch {
+    try { r = await chrome.runtime.sendMessage({ url, propias: leerPagina() }); } catch {
       if (chrome.runtime?.id) anterior = null; // Todavía estaba arrancando: se reintenta.
       else clearInterval(reloj); // La extensión se actualizó o se quitó.
       return;

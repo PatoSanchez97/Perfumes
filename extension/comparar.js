@@ -18,24 +18,49 @@ async function traerDatos() {
 
 const pagina = url => {
   const u = new URL(url);
-  return { clave: u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '').toLowerCase(), sku: u.searchParams.get('skuId') };
+  // Parfumerie pone el tamaño elegido al final de la dirección.
+  return { clave: u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '').toLowerCase(), sku: u.searchParams.get('skuId') ?? u.pathname.match(/-(rv\d+)$/i)?.[1].toUpperCase() };
 };
 
-// Productos de la página abierta que se pueden comparar. Si la dirección no dice el tamaño elegido, devuelve todos.
-function comparar(datos, url) {
+// La oferta más barata de cada una de las otras tiendas.
+const deOtras = (fila, tienda) => {
+  const vistas = new Set([tienda]);
+  return (fila?.[3] ?? []).filter(([t]) => !vistas.has(t) && vistas.add(t)).map(([tienda, precio, url]) => ({ tienda, precio, url }));
+};
+
+function armar(datos, fila, { tienda, precio, sku, nombre }) {
+  let otras = deOtras(fila, tienda), sinExtras = false;
+  if (!otras.length && fila?.[5] != null) {
+    otras = deOtras(datos.productos[fila[5]], tienda);
+    sinExtras = otras.length > 0;
+  }
+  return { id: fila?.[0].join() ?? sku, nombre, tienda, precio, sku, sinExtras, ofertas: [{ tienda, precio }, ...otras].sort((a, b) => a.precio - b.precio) };
+}
+
+const completo = (marca, nombre) => nombre.toLowerCase().includes(marca.toLowerCase()) ? nombre : `${marca} ${nombre}`;
+
+// Productos de la página abierta. Si la dirección no dice el tamaño elegido, devuelve todos.
+// "propias" son los que la página informa con su código de barras, para tiendas que no están en nuestros datos.
+function comparar(datos, url, propias) {
   const aca = pagina(url), ruta = aca.clave.slice(aca.clave.indexOf('/') + 1), todos = [];
   if (!aca.clave.includes('/') || !ruta) return [];
-  for (const [id, marca, nombre, ofertas] of datos.productos) for (const [tienda, precio, link] of ofertas) {
+  if (propias) for (const o of propias) {
+    const codigo = String(o.ean ?? '').replace(/^0+/, '');
+    const filas = codigo ? datos.productos.filter(f => f[0].some(id => id.split('-')[0] === codigo)) : [];
+    const fila = filas.sort((a, b) => b[3].length - a[3].length)[0];
+    if (fila || /\b(edp|edt|edc|parfum|perfume|colonia|cologne|elixir)\b/i.test(o.nombre)) todos.push(armar(datos, fila, o));
+  } else for (const fila of datos.productos) for (const [tienda, precio, link] of fila[3]) {
     if (!link.toLowerCase().includes(ruta)) continue; // Leer cada dirección completa es lento.
     const p = pagina(link);
-    if (p.clave === aca.clave) todos.push({ id, nombre: nombre.toLowerCase().includes(marca.toLowerCase()) ? nombre : `${marca} ${nombre}`, tienda, precio, sku: p.sku, ofertas: ofertas.map(([tienda, precio, url]) => ({ tienda, precio, url })) });
+    if (p.clave === aca.clave) todos.push(armar(datos, fila, { tienda, precio, sku: p.sku, nombre: completo(fila[1], fila[2]) }));
   }
   const elegido = todos.filter(p => p.sku && p.sku === aca.sku);
-  return (elegido.length ? elegido : todos).filter(p => p.ofertas.length > 1);
+  return elegido.length ? elegido : todos;
 }
+
 // Si la tienda muestra otro precio que el de la mañana, vale el que está a la vista. Una diferencia enorme sería otro monto.
 function conPrecio(p, precio) {
   if (precio < p.precio * .4 || precio > p.precio * 1.6) return p;
   return { ...p, precio, ofertas: p.ofertas.map(o => o.tienda === p.tienda ? { ...o, precio } : o).sort((a, b) => a.precio - b.precio) };
 }
-if (typeof module !== 'undefined') module.exports = { comparar, conPrecio };
+if (typeof module !== 'undefined') module.exports = { comparar, conPrecio, deOtras };

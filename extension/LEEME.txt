@@ -15,8 +15,8 @@ CÓMO INSTALARLA
 5. Elegí la carpeta "frasquito-extension", la que tiene adentro el archivo manifest.json.
 
 CÓMO PROBARLA
-- Entrá a un perfume en Juleriaque, Rouge, Farmacity, Pigmento, OnCity u otra de las 14 tiendas.
-  La comparación aparece debajo del precio. Si el perfume está en una sola tienda, no aparece.
+- Entrá a un perfume en Juleriaque, Rouge, Farmacity, Pigmento, OnCity, Parfumerie u otra de las 15 tiendas.
+  La comparación aparece debajo del precio. Si el perfume está en una sola tienda, te lo dice.
 - Para buscar un perfume, tocá el ícono de Frasquito. Si no lo ves, está en el ícono de la pieza de rompecabezas.
 - Si ya tenías la tienda abierta, recargá la página.
 
