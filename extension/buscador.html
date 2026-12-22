@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Frasquito</title>
+<style>
+body { margin: 0; width: 340px; background: #e9eeed; color: #14201f; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+header { background: #0e4a45; padding: 12px; }
+header a { color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; }
+input { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 6px; font: inherit; }
+:focus-visible { outline: 3px solid #ffcf3f; }
+#estado { margin: 0; padding: 10px 12px; color: #586866; }
+#lista { max-height: 380px; overflow: auto; }
+#lista a { display: block; background: #fff; color: inherit; text-decoration: none; padding: 9px 12px; border-top: 1px solid #d3dcda; }
+#lista a:hover, #lista a:focus { background: #f4f8f7; }
+#lista strong { display: block; font-size: 16px; }
+#lista small { color: #586866; }
+</style>
+</head>
+<body>
+<header><a href="https://frasquito.pages.dev/" target="_blank">Frasquito</a>
+<input id="q" type="search" placeholder="Buscá un perfume o una marca" aria-label="Buscá un perfume o una marca" autofocus></header>
+<p id="estado" role="status">Cargando precios…</p>
+<div id="lista"></div>
+<script src="buscar.js"></script>
+<script src="comparar.js"></script>
+<script src="buscador.js"></script>
+</body>
+</html>

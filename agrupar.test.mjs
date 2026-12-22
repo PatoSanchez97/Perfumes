@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { agrupar, codigoValido, mililitros, tipo } from './agrupar.mjs';
 import buscador from './web/buscar.js';
 import { ofertasDelDia } from './web/ofertas.js';
+import extension from './extension/comparar.js';
+import { readFileSync } from 'node:fs';
 import { anotar, bajaReciente } from './historial.mjs';
 
 let n = 0;
@@ -108,4 +110,23 @@ test('ofertas del día: exige 3 tiendas, limita a 2 por marca y premia lo que ba
     p('igual', 'C', 60, [100, 100, 100]), p('bajo', 'D', 45, [60, 100, 100], { dia: '2026-12-22', pct: 40 }),
   ], '2026-12-22T15:00:00Z');
   assert.deepEqual(r.map(x => x.id), ['bajo', 'b1', 'b2', 'igual']);
+});
+
+test('extensión: reconoce la página y el tamaño, y calla si no hay con qué comparar', () => {
+  const url = 'https://www.tienda.com.ar/good-girl/p?skuId=';
+  const datos = { productos: [
+    ['30', 'CH', 'Good Girl 30 ml', [['Otra', 80, 'https://otra.com/x'], ['Tienda', 100, url + '1']]],
+    ['80', 'CH', 'Good Girl 80 ml', [['Tienda', 200, url + '2'], ['Otra', 250, 'https://otra.com/y']]],
+    ['solo', 'CH', 'Good Girl 150 ml', [['Tienda', 300, url + '3']]],
+  ] };
+  const ids = u => extension.comparar(datos, u).map(p => p.id);
+  assert.deepEqual(ids(url + '1'), ['30']);
+  assert.deepEqual(ids('https://tienda.com.ar/Good-Girl/p/?utm=a'), ['30', '80']);
+  assert.deepEqual(ids(url + '3'), []);
+  assert.deepEqual(ids('https://www.tienda.com.ar/'), []);
+  assert.equal(extension.comparar(datos, url + '1')[0].mejor.precio, 80);
+});
+
+test('extensión: usa el mismo buscador que la página', () => {
+  assert.equal(readFileSync('extension/buscar.js', 'utf8'), readFileSync('web/buscar.js', 'utf8'));
 });

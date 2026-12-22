@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Frasquito: compará precios de perfumes",
+  "short_name": "Frasquito",
+  "version": "0.1.0",
+  "description": "Te avisa si el perfume que estás mirando está más barato en otra tienda de Argentina.",
+  "icons": {
+    "128": "icono.png"
+  },
+  "action": {
+    "default_popup": "buscador.html",
+    "default_icon": "icono.png",
+    "default_title": "Buscar en Frasquito"
+  },
+  "background": {
+    "service_worker": "fondo.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.beauty24.com.ar/*",
+        "https://*.carrefour.com.ar/*",
+        "https://*.farmaciasdelpueblo.com.ar/*",
+        "https://*.farmacity.com/*",
+        "https://*.farmaonline.com/*",
+        "https://*.farmaplus.com.ar/*",
+        "https://*.getthelook.com.ar/*",
+        "https://*.juleriaque.com.ar/*",
+        "https://*.masonline.com.ar/*",
+        "https://*.oncity.com/*",
+        "https://*.perfumeriaspigmento.com.ar/*",
+        "https://*.perfumeriasrouge.com/*",
+        "https://*.perfumescardales.com.ar/*",
+        "https://*.simplicity.com.ar/*"
+      ],
+      "js": [
+        "aviso.js"
+      ]
+    }
+  ]
+}

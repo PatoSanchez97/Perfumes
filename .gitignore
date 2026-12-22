@@ -4,3 +4,4 @@ web/datos.js
 # Los crea seo.mjs al publicar.
 web/marca/
 web/sitemap.xml
+web/extension.json

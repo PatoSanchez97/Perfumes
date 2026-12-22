@@ -78,4 +78,6 @@ ${paginas.map(u => `<url><loc>${u}</loc><lastmod>${fecha.slice(0, 10)}</lastmod>
 </urlset>
 `);
 writeFileSync(`${carpeta}/index.html`, inicio);
+// Versión chica de los datos para la extensión.
+writeFileSync(`${carpeta}/extension.json`, JSON.stringify({ fecha, productos: perfumes.map(p => [p.id, p.marca, p.nombre, p.ofertas.map(o => [o.tienda, o.precio, o.url])]) }));
 console.log(`${marcas.length} páginas de marca y sitemap con ${paginas.length} direcciones`);
