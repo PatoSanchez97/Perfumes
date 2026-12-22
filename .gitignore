@@ -1,3 +1,6 @@
 # Se genera en cada actualización.
 web/datos.js
 *.tmp
+# Los crea seo.mjs al publicar.
+web/marca/
+web/sitemap.xml

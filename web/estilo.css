@@ -96,6 +96,13 @@ dialog .tamanos li a { background: none; color: var(--verde); padding: 0; text-d
 .historial ol { list-style: none; padding: 0; margin: 6px 0 0; }
 dialog .historial li { display: flex; justify-content: space-between; padding: 6px 0; border: 0; }
 footer { color: var(--suave); font-size: 13px; padding: 28px 0; }
+footer summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+#por-marca { line-height: 2.2; }
+#por-marca a { color: var(--verde); margin-right: 14px; white-space: nowrap; }
+main p a { color: var(--verde); }
+.simple { padding-bottom: 14px; }
+.simple .barra { justify-content: space-between; }
+.simple a:not(.logo) { color: #fff; }
 #contacto { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; font-size: 15px; }
 #contacto h2 { margin: 0 0 4px; color: var(--tinta); }
 #contacto p { margin: 0; }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { agrupar, codigoValido, mililitros, tipo } from './agrupar.mjs';
 import buscador from './web/buscar.js';
+import { ofertasDelDia } from './web/ofertas.js';
 import { anotar, bajaReciente } from './historial.mjs';
 
 let n = 0;
@@ -98,4 +99,13 @@ test('buscador: tolera errores, espacios y tildes sin ensuciar las búsquedas co
   assert.deepEqual(r('xyzxyz'), []);
   assert.equal(r('').length, 6);
   assert.deepEqual(buscar('hugo boss').correcciones, []);
+});
+
+test('ofertas del día: exige 3 tiendas, limita a 2 por marca y premia lo que bajó hoy', () => {
+  const p = (id, marca, desc, precios, baja) => ({ id, marca, desc, baja, tipo: 'perfume', ofertas: precios.map(precio => ({ precio })) });
+  const r = ofertasDelDia([
+    p('dos-tiendas', 'A', 90, [10, 100]), p('b1', 'B', 50, [50, 100, 100]), p('b2', 'B', 40, [60, 100, 100]), p('b3', 'B', 30, [70, 100, 100]),
+    p('igual', 'C', 60, [100, 100, 100]), p('bajo', 'D', 45, [60, 100, 100], { dia: '2026-12-22', pct: 40 }),
+  ], '2026-12-22T15:00:00Z');
+  assert.deepEqual(r.map(x => x.id), ['bajo', 'b1', 'b2', 'igual']);
 });

@@ -40,6 +40,8 @@ jobs:
           git diff --cached --quiet || git commit -m "Precios del $(TZ=America/Argentina/Buenos_Aires date +%F)"
           git pull --rebase
           git push
+      # Después de guardar el historial: cambia index.html y eso no se sube al repositorio.
+      - run: node seo.mjs
       # Va antes que GitHub Pages: es la dirección principal; la otra solo redirige.
       - name: Publicar en Cloudflare
         env:

@@ -9,15 +9,12 @@ const enDolares = n => dolar ? `<span class="usd">US$\u00a0${Math.round(n / dola
 for (const p of perfumes) {
   p.min = p.ofertas[0].precio;
   p.max = p.ofertas.at(-1).precio;
-  p.medio = p.ofertas[p.ofertas.length >> 1].precio;
   // En un set los ml son solo los del frasco principal, así que su precio por ml engañaría.
   p.cada100 = p.ml && p.tipo !== 'set' ? p.min / p.ml * 100 : Infinity;
 }
 const buscar = crearBuscador(perfumes.map(p => p.marca + ' ' + p.nombre));
 perfumes.forEach((p, i) => { p.i = i; });
 const porId = new Map(perfumes.map(p => [p.id, p]));
-// Contra la tienda del medio y no contra la más cara, para que un revendedor exagerado no infle la diferencia.
-const brecha = p => 1 - p.min / p.medio;
 const ORDEN = {
   desc: (a, b) => b.desc - a.desc || b.ofertas.length - a.ofertas.length,
   brecha: (a, b) => brecha(b) - brecha(a),
@@ -26,13 +23,7 @@ const ORDEN = {
   menor: (a, b) => a.min - b.min,
   mayor: (a, b) => b.min - a.min,
 };
-// Ofertas del día: el descuento más cuánto más barato está que en la tienda del medio, y si bajó hoy, también esa baja.
-// Pide 3 tiendas para que el descuento se pueda contrastar, y hasta 2 por marca para que haya variedad.
-const hoyAR = new Date(fecha).toLocaleDateString('sv', { timeZone: 'America/Argentina/Buenos_Aires' });
-const puntaje = p => p.desc + 100 * brecha(p) + (p.baja?.dia === hoyAR ? p.baja.pct : 0);
-const usadas = {};
-const delDia = perfumes.filter(p => p.tipo === 'perfume' && p.desc && p.ofertas.length > 2).sort((a, b) => puntaje(b) - puntaje(a))
-  .filter(p => (usadas[p.marca] = (usadas[p.marca] ?? 0) + 1) <= 2).slice(0, 8);
+const delDia = ofertasDelDia(perfumes, fecha);
 let genero = '', visibles = TANDA, vista = ''; // vista: '', 'favoritos' o 'bajas'
 
 let favoritos = new Set();
