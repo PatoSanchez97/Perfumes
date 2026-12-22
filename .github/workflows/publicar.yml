@@ -40,13 +40,7 @@ jobs:
           git diff --cached --quiet || git commit -m "Precios del $(TZ=America/Argentina/Buenos_Aires date +%F)"
           git pull --rebase
           git push
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: web
-      - id: pagina
-        uses: actions/deploy-pages@v5
-      # Va al final: si Cloudflare falla, la dirección de GitHub ya quedó publicada.
+      # Va antes que GitHub Pages: es la dirección principal; la otra solo redirige.
       - name: Publicar en Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -60,3 +54,9 @@ jobs:
           PROYECTOS=$($W project list)
           grep -qw frasquito <<< "$PROYECTOS" || $W project create frasquito --production-branch=main
           $W deploy web --project-name=frasquito --branch=main
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: pagina
+        uses: actions/deploy-pages@v5
