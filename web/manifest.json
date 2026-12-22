@@ -1,0 +1,15 @@
+{
+  "name": "Frasquito",
+  "short_name": "Frasquito",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e4a45",
+  "theme_color": "#0e4a45",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
