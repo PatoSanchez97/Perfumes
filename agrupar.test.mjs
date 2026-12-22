@@ -121,9 +121,14 @@ test('extensión: reconoce la página y el tamaño, y avisa si no hay con qué c
     [['solo'], 'CH', 'Good Girl 150 ml', [['Tienda', 300, url + '3']]],
   ] };
   const ids = u => extension.comparar(datos, u).map(p => p.id);
-  assert.deepEqual(ids(url + '1'), ['30']);
+  // El tamaño a la vista manda sobre la dirección, que en algunas tiendas no cambia al elegir otro.
+  const ver = (u, precio) => extension.elegir(extension.comparar(datos, u), precio).map(p => p.id + ':' + p.precio);
+  assert.deepEqual(ver(url + '1', 100), ['30:100']);
+  assert.deepEqual(ver(url + '2', 100), ['30:100']);
+  assert.deepEqual(ver(url + '2', 180), ['80:180']);
+  assert.deepEqual(ver(url + '2', 120), ['30:100', '80:200', 'solo:300']);
   assert.deepEqual(ids('https://tienda.com.ar/Good-Girl/p/?utm=a'), ['30', '80', 'solo']);
-  assert.deepEqual([ids(url + '3'), extension.comparar(datos, url + '3')[0].ofertas.length], [['solo'], 1]);
+  assert.deepEqual(extension.elegir(extension.comparar(datos, url + '3'), 300).map(p => p.id + p.ofertas.length), ['solo1']);
   assert.deepEqual(ids('https://www.tienda.com.ar/'), []);
   assert.equal(extension.comparar(datos, url + '1')[0].ofertas[0].precio, 80);
 });

@@ -39,7 +39,7 @@ function armar(datos, fila, { tienda, precio, sku, nombre }) {
 
 const completo = (marca, nombre) => nombre.toLowerCase().includes(marca.toLowerCase()) ? nombre : `${marca} ${nombre}`;
 
-// Productos de la página abierta. Si la dirección no dice el tamaño elegido, devuelve todos.
+// Productos de la página abierta, uno por tamaño. "elegido" es el que dice la dirección.
 // "propias" son los que la página informa con su código de barras, para tiendas que no están en nuestros datos.
 function comparar(datos, url, propias) {
   const aca = pagina(url), ruta = aca.clave.slice(aca.clave.indexOf('/') + 1), todos = [];
@@ -54,8 +54,18 @@ function comparar(datos, url, propias) {
     const p = pagina(link);
     if (p.clave === aca.clave) todos.push(armar(datos, fila, { tienda, precio, sku: p.sku, nombre: completo(fila[1], fila[2]) }));
   }
-  const elegido = todos.filter(p => p.sku && p.sku === aca.sku);
-  return elegido.length ? elegido : todos;
+  for (const p of todos) p.elegido = !!p.sku && p.sku === aca.sku;
+  // Parfumerie actualiza la dirección al cambiar de tamaño; en las demás puede quedar la del tamaño anterior.
+  const elegidos = propias ? todos.filter(p => p.elegido) : [];
+  return elegidos.length ? elegidos : todos;
+}
+
+// Qué tamaño está a la vista según el precio de la página. Ante la duda devuelve todos.
+function elegir(productos, precio) {
+  const distancia = p => Math.abs(p.precio - precio), iguales = productos.filter(p => distancia(p) <= 1);
+  if (iguales.length) return iguales.some(p => p.elegido) ? iguales.filter(p => p.elegido) : iguales;
+  const cercano = productos.reduce((a, b) => distancia(b) < distancia(a) ? b : a);
+  return productos.length === 1 || cercano.elegido ? [conPrecio(cercano, precio)] : productos;
 }
 
 // Si la tienda muestra otro precio que el de la mañana, vale el que está a la vista. Una diferencia enorme sería otro monto.
@@ -63,4 +73,4 @@ function conPrecio(p, precio) {
   if (precio < p.precio * .4 || precio > p.precio * 1.6) return p;
   return { ...p, precio, ofertas: p.ofertas.map(o => o.tienda === p.tienda ? { ...o, precio } : o).sort((a, b) => a.precio - b.precio) };
 }
-if (typeof module !== 'undefined') module.exports = { comparar, conPrecio, deOtras };
+if (typeof module !== 'undefined') module.exports = { comparar, conPrecio, deOtras, elegir };

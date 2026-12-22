@@ -124,9 +124,7 @@ function ubicar() {
     if (intentos > 9 && !caja?.isConnected) { dibujar(datos.productos, true); dibujado = 'flotante'; document.documentElement.append(caja); }
     return;
   }
-  // Si la dirección no dice el tamaño, el precio a la vista permite saber cuál está elegido.
-  const elegido = datos.productos.filter(p => Math.abs(p.precio - precio.valor) <= 1), candidatos = elegido.length === 1 ? elegido : datos.productos;
-  const productos = candidatos.length === 1 && !precio.conocido ? [conPrecio(candidatos[0], precio.valor)] : candidatos;
+  const productos = elegir(datos.productos, precio.valor);
   const cual = productos.map(p => p.id + p.precio).join();
   if (caja?.isConnected && cual === dibujado && seguro === precio.conocido && debajo()) return;
   dibujar(productos, false);
