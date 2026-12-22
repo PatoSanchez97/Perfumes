@@ -23,8 +23,12 @@ h1 { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.12; letter-spacing: -.0
 #resumen { color: var(--suave); margin: 0 0 18px; }
 #ofertas { grid-template-columns: repeat(4, 1fr); }
 #portada h2 { font-size: 15px; margin: 16px 0 8px; }
-#marcas { display: flex; flex-wrap: wrap; gap: 6px; }
-#marcas button { background: #fff; border: 1px solid var(--linea); border-radius: 6px; padding: 5px 10px; font-size: 13px; font-weight: 600; }
+#marcas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+#marcas button { background: #fff; border: 1px solid var(--linea); border-radius: 6px; padding: 7px 6px 5px; font-size: 12px; font-weight: 600; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#marcas img { height: 24px; width: 100%; max-width: 96px; object-fit: contain; }
+/* Un solo color para todos; algunos originales son blancos y no se verían. */
+#marcas img[src$=".svg"] { filter: brightness(0); }
+#marcas img[src$="lattafa.png"] { filter: grayscale(1) invert(1) brightness(4) invert(1); }
 #marcas button:hover { border-color: var(--verde); }
 #marcas small { font-weight: 400; color: var(--suave); }
 .cuerpo { display: grid; grid-template-columns: 230px 1fr; gap: 24px; margin-top: 26px; align-items: start; }
@@ -102,6 +106,9 @@ footer { color: var(--suave); font-size: 13px; padding: 28px 0; }
   #dolar { font-size: 13px; text-align: right; }
   #dolar strong { font-size: 15px; }
   .cuerpo { grid-template-columns: 1fr; }
+  #marcas { grid-template: repeat(2, auto) / none; grid-auto-flow: column; grid-auto-columns: 112px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; }
+  #marcas button { font-size: 11px; white-space: nowrap; }
+  #marcas small { display: none; }
   .grilla, #ofertas { grid-template-columns: 1fr 1fr; gap: 8px; }
   .tarjeta { padding: 10px; }
   .tarjeta img { height: 130px; }

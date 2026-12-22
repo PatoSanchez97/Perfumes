@@ -148,8 +148,13 @@ $('tienda').innerHTML = opciones('Todas', tiendas);
 $('resumen').textContent = `Con gran descuento y también más baratos que en otras tiendas. Comparamos ${perfumes.length.toLocaleString('es-AR')} productos de ${Object.keys(tiendas).length} tiendas argentinas. Precios del ${new Date(fecha).toLocaleString('es-AR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false })}.`;
 $('aviso').textContent = fallas.length ? `En la última actualización no pudimos leer: ${fallas.join(', ')}.` : '';
 const porMarca = cuantas(p => [p.marca]);
+// Las marcas sin logo acá se muestran solo con el nombre.
+const LOGOS = {
+  Rabanne: 'rabanne.svg', 'Dolce&Gabbana': 'dolcegabbana.svg', Lattafa: 'lattafa.png', Versace: 'versace.svg', 'Carolina Herrera': 'carolinaherrera.svg',
+  Givenchy: 'givenchy.svg', 'Jean Paul Gaultier': 'jeanpaulgaultier.svg', Armani: 'armani.svg', CHANEL: 'chanel.svg', Banderas: 'banderas.svg', Dior: 'dior.svg', Boos: 'boos.png',
+};
 $('marcas').innerHTML = Object.entries(porMarca).sort((a, b) => b[1] - a[1]).slice(0, 14)
-  .map(([m, n]) => `<button type="button" data-marca="${esc(m)}">${esc(m)} <small>${n}</small></button>`).join('');
+  .map(([m, n]) => `<button type="button" data-marca="${esc(m)}">${LOGOS[m] ? `<img src="marcas/${LOGOS[m]}" alt="" loading="lazy">` : ''}<span>${esc(m)} <small>${n}</small></span></button>`).join('');
 
 function pintarDolar() {
   $('ofertas').innerHTML = delDia.map(tarjeta).join('');
